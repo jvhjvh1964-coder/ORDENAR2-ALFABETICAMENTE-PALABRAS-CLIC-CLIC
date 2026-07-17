@@ -1,0 +1,922 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>ORDENAR PALABRAS ALFABÉTICAMENTE</title>
+
+<style>
+
+body{
+    font-family:Arial;
+    background: grey;
+    text-align:center;
+}
+
+h1{
+    margin:20px;
+}
+
+#tablero{
+
+    width:1600px;
+
+    margin:auto;
+
+    display:grid;
+
+    grid-template-columns:70repeat(5,170px);
+
+    grid-template-rows:repeat(2,90px);
+
+    gap:10px;
+
+}
+
+.celda{
+
+    border:2px dashed gray;
+
+    display:flex;
+
+    justify-content:center;
+
+    align-items:center;
+
+    background:white;
+
+}
+
+
+.celdaTitulo{
+
+    border:2px solid black;
+
+    display:flex;
+
+    justify-content:center;
+
+    align-items:center;
+
+    background:#003366;
+
+    color:white;
+
+    font-size:26px;
+
+    font-weight:bold;
+
+    border-radius:8px;
+
+    width:100px;   /* Prueba con 80, 90, 100 o 120 px */
+
+}
+  
+
+.palabra{
+
+    cursor:grab;
+
+    padding:15px;
+
+    border-radius:10px;
+
+    font-size:30px;
+
+    font-weight:bold;
+
+    user-select:none;
+
+    width:150px;
+
+    text-align:center;
+
+    transition:
+        transform .35s,
+        background-color .35s,
+        box-shadow .35s;
+
+}
+
+.palabra:hover{
+
+    transform:scale(1.3);
+
+    box-shadow:0 0 15px rgba(0,0,0,.35);
+
+}
+
+
+.fila{
+
+    width:1090px;      /* 6×170 + 5×12 */
+
+    margin:auto;
+
+    display:grid;
+
+    /*grid-template-columns:repeat(6,170px);*/
+    grid-template-columns:110px repeat(5,170px);
+  
+    gap:24px;
+
+    margin-bottom:20px;
+
+}
+
+.contenedorFila{
+
+    display:flex;
+
+    align-items:center;
+
+    justify-content:center;
+
+    gap:15px;
+
+    margin-bottom:25px;
+
+}
+
+
+.btnComprobar{
+
+    background:red;
+
+    color:white;
+
+    font-size:18px;
+
+    font-weight:bold;
+
+    padding:12px 20px;
+
+    border:none;
+
+    border-radius:8px;
+
+    cursor:pointer;
+
+    white-space:nowrap;
+
+}
+
+.btnComprobar:hover{
+
+    background:yellow;
+    color: black;
+
+}  
+
+.ocultar{
+
+    opacity:0;
+
+    transition:opacity .8s;
+
+    pointer-events:none;
+
+}
+
+
+  #mensajeEmergente{
+
+    position:fixed;
+
+    top:50%;
+
+    left:50%;
+
+    transform:translate(-50%,-50%);
+
+    padding:60px 60px;
+
+    font-size:32px;
+
+    font-weight:bold;
+
+    color:white;
+
+    border-radius:15px;
+
+    display:none;
+
+    z-index:9999;
+
+    box-shadow:0 0 25px rgba(0,0,0,.6);
+
+    text-align:center;
+
+    min-width:350px;
+
+}
+
+#fondoMensaje{
+
+    position:fixed;
+
+    inset:0;
+
+    background:rgba(0,0,0,.35);
+
+    display:none;
+
+    z-index:9998;
+
+}  
+
+.titulo{
+
+    margin-bottom:5px;
+
+}
+
+.alfabeto{
+
+    font-size:22px;
+
+    font-weight:bold;
+
+    letter-spacing:3px;
+
+    margin-bottom:8px;
+
+}
+
+.autor{
+
+    font-size:10px;
+
+    font-style:italic;
+
+    color:white;
+
+    margin-bottom:10px;
+
+}  
+
+  
+@keyframes zoomBienvenida{
+
+    0%{
+        transform:translate(-50%,-50%) scale(0);
+        opacity:0;
+    }
+
+    40%{
+        transform:translate(-50%,-50%) scale(2.15);
+        opacity:1;
+    }
+
+    70%{
+        transform:translate(-50%,-50%) scale(1);
+        opacity:1;
+    }
+
+    100%{
+        transform:translate(-50%,-50%) scale(.9);
+        opacity:0;
+    }
+
+}
+
+
+.seleccionada{
+
+    outline:5px solid yellow;
+
+    transform:scale(1.10);
+
+    box-shadow:0 0 20px yellow;
+
+}  
+
+  
+@keyframes parpadeo{
+
+    0%{
+
+        transform:scale(1);
+
+        opacity:1;
+
+    }
+
+    25%{
+
+        transform:scale(1.15);
+
+        opacity:.4;
+
+    }
+
+    50%{
+
+        transform:scale(1);
+
+        opacity:1;
+
+    }
+
+    75%{
+
+        transform:scale(1.15);
+
+        opacity:.4;
+
+    }
+
+    100%{
+
+        transform:scale(1);
+
+        opacity:1;
+
+    }
+
+}
+
+.parpadeando{
+
+    animation:parpadeo .2s linear;
+
+}
+  
+#cronometro{
+
+    font-size:32px;
+
+    font-weight:bold;
+
+    color:white;
+
+    background:#b30000;
+
+    display:inline-block;
+
+    padding:10px 25px;
+
+    border-radius:10px;
+
+    margin:15px;
+
+}
+
+  
+</style>
+
+</head>
+
+<body>
+
+<h1 class="titulo">
+    ORDENAR ALFABÉTICAMENTE
+</h1>
+
+<div class="alfabeto">
+    a b c d e f g h i j k l m n ñ o p q r s t u v w x y z
+</div>
+
+<div id="cronometro">
+⏳ Tiempo: 60 s
+</div>
+  
+<div class="autor">
+    Derechos de Autor © 2026 | prof. J.F. VEGA
+</div>
+
+<hr>  
+<br>
+
+<div id="contenedorFila1" class="contenedorFila">
+
+    <div id="fila1" class="fila"></div>
+
+    <button onclick="comprobarFila('fila1')" 
+            class="btnComprobar">
+        COMPROBAR FILA 1 
+    </button>
+
+</div>
+  
+<br>
+
+<div id="contenedorFila2" class="contenedorFila">
+
+    <div id="fila2" class="fila"></div>
+
+    <button onclick="comprobarFila('fila2')" 
+            class="btnComprobar">
+        COMPROBAR FILA 2
+    </button>
+
+</div>
+  
+<br>
+
+<div id="contenedorFila3" class="contenedorFila">
+
+    <div id="fila3" class="fila"></div>
+
+    <button onclick="comprobarFila('fila3')" 
+            class="btnComprobar">
+        COMPROBAR FILA 3
+    </button>
+
+</div>
+  
+<br>
+
+<div id="contenedorFila4" class="contenedorFila">
+
+    <div id="fila4" class="fila"></div>
+
+    <button onclick="comprobarFila('fila4')" 
+            class="btnComprobar">
+        COMPROBAR FILA 4
+    </button>
+
+</div>
+  
+<div id="fondoMensaje"></div>
+<div id="mensajeEmergente"></div>
+
+  
+<script>
+
+const palabras=[
+"EMPRESA",
+"ACTIVOS",
+"PASIVOS",
+"CAPITAL",
+"VENTAS",
+"COMPRAS",
+"CLIENTES",
+"BANCO",
+"CAJA",
+"FACTURAS",
+"PROVEEDOR",
+"CRÉDITO",
+"EFECTIVO",
+"PATRIMONIO",
+"GERENTE",
+"VEHÍCULOS",
+"TERRENOS",
+"MÁQUINAS",
+"DEUDOR",
+"RECURSOS"
+];
+
+  
+const tablero=document.getElementById("tablero");
+
+let arrastrando=null;
+let filasCorrectas=0;
+
+let errores=0;  
+let palabraSeleccionada=null;  
+  
+let tiempo=60;
+let temporizador=null;
+let juegoTerminado=false;  
+
+let respuestasCorrectas=0;
+let respuestasErradas=0;
+let respuestasNoRespondidas=0;  
+
+
+  
+function colorAleatorio(){
+
+    const r=Math.floor(Math.random()*256);
+    const g=Math.floor(Math.random()*256);
+    const b=Math.floor(Math.random()*256);
+
+    return `rgb(${r},${g},${b})`;
+
+}
+
+  
+function colorTexto(rgb){
+
+    const datos=rgb.match(/\d+/g);
+
+    const r=parseInt(datos[0]);
+    const g=parseInt(datos[1]);
+    const b=parseInt(datos[2]);
+
+    const brillo=(r*299+g*587+b*114)/1000;
+
+    return brillo>150?"black":"white";
+
+}
+
+  
+function mezclar(lista){
+
+    for(let i=lista.length-1;i>0;i--){
+
+        let j=Math.floor(Math.random()*(i+1));
+
+        [lista[i],lista[j]]=[lista[j],lista[i]];
+    }
+
+}
+
+mezclar(palabras);
+
+
+  
+  
+/* --------- crear tablero ----------*/  
+const fila1=document.getElementById("fila1");
+const fila2=document.getElementById("fila2");
+const fila3=document.getElementById("fila3");  
+const fila4=document.getElementById("fila4");    
+
+// Celda fija para la primera fila
+const tituloFila1=document.createElement("div");
+tituloFila1.className="celdaTitulo";
+tituloFila1.textContent="Fila 1:";
+fila1.appendChild(tituloFila1);
+
+// Celda fija para la segunda fila
+const tituloFila2=document.createElement("div");
+tituloFila2.className="celdaTitulo";
+tituloFila2.textContent="Fila 2:";
+fila2.appendChild(tituloFila2);
+
+// Celda fija para la tercera fila
+const tituloFila3=document.createElement("div");
+tituloFila3.className="celdaTitulo";
+tituloFila3.textContent="Fila 3:";
+fila3.appendChild(tituloFila3);
+
+// Celda fija para la cuarta fila
+const tituloFila4=document.createElement("div");
+tituloFila4.className="celdaTitulo";
+tituloFila4.textContent="Fila 4:";
+fila4.appendChild(tituloFila4);  
+  
+for(let i=0;i<20;i++){
+
+    const celda=document.createElement("div");
+    celda.className="celda";
+
+    const palabra=document.createElement("div");
+
+    palabra.className="palabra";
+
+    palabra.textContent=palabras[i];
+
+    const fondo=colorAleatorio();
+
+    palabra.style.background=fondo;
+
+    palabra.style.color=colorTexto(fondo);
+
+    palabra.draggable=true;
+    palabra.addEventListener("click",intercambiarPorClick);
+
+    palabra.addEventListener("dragstart",()=>{
+
+        arrastrando=palabra;
+
+    });
+
+    palabra.addEventListener("dragend",()=>{
+
+        arrastrando=null;
+
+    });
+
+    celda.addEventListener("dragover",(e)=>{
+
+        e.preventDefault();
+
+    });
+
+ celda.addEventListener("drop",()=>{
+
+        if(arrastrando==null)return;
+
+        const otra=celda.querySelector(".palabra");
+
+        const origen=arrastrando.parentNode;
+
+        if(otra){
+
+            origen.appendChild(otra);
+
+        }
+
+        celda.appendChild(arrastrando);
+
+    });  
+  
+/* ------------------------------*/
+    celda.appendChild(palabra);
+
+  
+      if(i<5){
+    
+        fila1.appendChild(celda);
+    
+        }else 
+            if(i<10){
+    
+                fila2.appendChild(celda);
+              } else 
+                    if(i<15){
+                      
+                        fila3.appendChild(celda);
+                        } else {
+                            fila4.appendChild(celda);
+                              }
+}
+                              
+  
+function comprobarFila(id){
+
+    const fila=document.getElementById(id);
+    
+    if(fila.dataset.completada=="si"){
+    
+        return;
+    
+        }
+
+    const palabrasFila=[...fila.querySelectorAll(".palabra")];
+
+    const nombres=palabrasFila.map(p=>p.textContent);
+
+    const orden=[...nombres].sort((a,b)=>a.localeCompare(b));
+
+    let correcto=true;
+
+    for(let i=0;i<nombres.length;i++){
+
+        if(nombres[i]!=orden[i]){
+
+            correcto=false;
+
+            break;
+
+        }
+
+    }
+
+
+    if(correcto){
+
+        mostrarMensaje("🥇 Fila Correcta", "white");
+
+        fila.dataset.completada="si";
+        filasCorrectas++;
+      
+        if(id=="fila1"){
+
+            const fila=document.getElementById("contenedorFila1");
+            
+            fila.classList.add("ocultar");
+            
+            setTimeout(()=>{
+            
+                fila.style.display="none";
+            
+            },800);
+          
+        }
+    
+        if(id=="fila2"){
+
+          const fila=document.getElementById("contenedorFila2");
+
+          fila.classList.add("ocultar");
+          
+          setTimeout(()=>{
+          
+              fila.style.display="none";
+          
+          },800);
+        }
+
+        if(id=="fila3"){
+
+            const fila=document.getElementById("contenedorFila3");
+            
+            fila.classList.add("ocultar");
+            
+            setTimeout(()=>{
+            
+                fila.style.display="none";
+            
+            },800);
+          
+        }
+
+        if(id=="fila4"){
+          
+            const fila=document.getElementById("contenedorFila4");
+            
+            fila.classList.add("ocultar");
+            
+            setTimeout(()=>{
+            
+                fila.style.display="none";
+            
+            },800);    
+        }      
+          }
+  else{
+
+      mostrarMensaje("❌ Fila no está ordenada!", "red");
+    
+      errores++;
+
+      }
+
+  if(filasCorrectas==4){
+  
+      calcularNota();
+  
+    }
+  
+}  
+
+
+let temporizadorMensaje=null;
+
+function mostrarMensaje(texto,color,duracion=800){
+
+    const mensaje=document.getElementById("mensajeEmergente");
+
+    clearTimeout(temporizadorMensaje);
+
+    mensaje.innerHTML=texto;
+
+    mensaje.style.background=color;
+
+    mensaje.style.display="flex";
+
+    if(duracion>0){
+
+        temporizadorMensaje=setTimeout(()=>{
+
+            mensaje.style.display="none";
+
+        },duracion);
+
+    }
+
+}
+  
+  
+function mostrarBienvenida(){
+
+    const mensaje=document.getElementById("mensajeEmergente");
+
+    mensaje.innerHTML="🎯<br>¡Ordena Alfabéticamente!";
+
+    mensaje.style.background="white";
+
+    mensaje.style.color="blue";
+
+    mensaje.style.display="flex";
+
+    mensaje.style.animation="zoomBienvenida 1s forwards";
+
+    setTimeout(()=>{
+
+        mensaje.style.display="none";
+
+        mensaje.style.animation="";
+
+    },1000);
+
+}
+
+
+function calcularNota(){
+
+    clearInterval(temporizador);
+  
+    juegoTerminado=true;
+
+    /*let nota=1+(respuestasCorrectas/20)*6;*/
+    /*let nota=7.0-(errores*0.5);*/
+
+    let correctas = (filasCorrectas * 1.5) + 1;
+  
+    let nota = correctas - (errores * 0.5);
+
+    if(nota<1){ nota=1.0;}
+
+    mostrarMensaje(
+
+        "<span style='font-size:110px;'>🏆</span><br><br><span style='color:yellow; font-size:40px'>JUEGO TERMINADO</span><br><br>NOTA FINAL<br><br><span style='color:white; font-size:60px'>"
+        + nota.toFixed(1).replace(".",",") + "</span>", "navy",0);
+
+}  
+  
+
+function intercambiarPorClick(){
+
+    if(palabraSeleccionada==null){
+
+        palabraSeleccionada=this;
+
+        this.classList.add("seleccionada");
+
+        return;
+
+    }
+
+    if(palabraSeleccionada===this){
+
+        this.classList.remove("seleccionada");
+
+        palabraSeleccionada=null;
+
+        return;
+
+    }
+
+    const primera=palabraSeleccionada;
+
+    const segunda=this;
+
+    primera.classList.add("parpadeando");
+    segunda.classList.add("parpadeando");
+
+    setTimeout(()=>{
+
+        const origen=primera.parentNode;
+        const destino=segunda.parentNode;
+
+        origen.appendChild(segunda);
+        destino.appendChild(primera);
+      
+        primera.classList.remove("seleccionada");
+        primera.classList.remove("parpadeando");
+
+        segunda.classList.remove("parpadeando");
+
+        palabraSeleccionada=null;
+
+    },200);
+  
+    /*const sonido=new Audio("swap.mp3");
+    sonido.play();*/
+  
+}
+ 
+  
+function iniciarCronometro(){
+
+    temporizador=setInterval(()=>{
+
+        if(juegoTerminado){
+
+            clearInterval(temporizador);
+
+            return;
+
+        }
+      
+        tiempo--;
+
+        document.getElementById("cronometro").innerHTML=
+        "⏳ Tiempo: "+tiempo+" s";
+
+        if(tiempo<=0){
+
+            clearInterval(temporizador);
+
+            juegoTerminado=true;
+
+            calcularNota();
+
+        }
+
+    },1000);
+
+}
+  
+  
+  
+/*----- mensaje BIENVENIDA ------------*/
+
+  window.onload=function(){
+
+    mostrarBienvenida();
+
+    iniciarCronometro();
+
+}  
+
+
+  
+</script>
+
+</body>
+</html>
